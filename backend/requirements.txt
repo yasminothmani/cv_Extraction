@@ -1,0 +1,9 @@
+fastapi
+uvicorn[standard]
+python-multipart
+pdfplumber
+pypdf
+docx2txt
+dateparser
+python-dotenv
+requests

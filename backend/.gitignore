@@ -1,0 +1,10 @@
+# create this file at cv_demo_fastapi/.gitignore
+.env
+__pycache__/
+*.pyc
+*.pyo
+uploads/
+*.egg-info/
+.venv/
+venv/
+node_modules/

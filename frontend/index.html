@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CV Smart Apply</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --ink:        #0f1117;
+      --ink-soft:   #5a5f72;
+      --ink-faint:  #9ca3af;
+      --paper:      #fafaf8;
+      --card:       #ffffff;
+      --border:     #e5e7eb;
+      --accent:     #2563eb;
+      --accent-bg:  #eff6ff;
+      --success:    #059669;
+      --success-bg: #ecfdf5;
+      --radius:     10px;
+      --shadow:     0 1px 3px rgba(0,0,0,.08), 0 4px 16px rgba(0,0,0,.06);
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--paper);
+      color: var(--ink);
+      min-height: 100vh;
+      padding: 0 0 80px;
+    }
+
+    .site-header {
+      background: var(--ink);
+      color: white;
+      padding: 18px 40px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .site-header .logo {
+      font-family: 'DM Serif Display', serif;
+      font-size: 22px;
+      letter-spacing: -.3px;
+    }
+    .site-header .logo span { color: #60a5fa; }
+    .site-header .subtitle { font-size: 12px; color: #9ca3af; margin-left: auto; }
+
+    .page { max-width: 860px; margin: 0 auto; padding: 40px 20px; }
+
+    /* Pipeline banner */
+    .how-it-works {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+      font-size: 13px;
+      color: var(--ink-soft);
+    }
+    .how-it-works h3 { font-size: 13px; font-weight: 600; color: var(--ink); margin-bottom: 10px; }
+    .pipeline-steps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+    .step {
+      background: #f3f4f6; border-radius: 6px;
+      padding: 5px 12px; font-size: 12px; font-weight: 500; color: var(--ink);
+    }
+    .arrow { color: var(--ink-faint); font-size: 16px; }
+    .docs-link {
+      display: inline-flex; align-items: center; gap: 6px;
+      margin-top: 12px; font-size: 12px;
+      color: var(--accent); text-decoration: none; font-weight: 500;
+    }
+    .docs-link:hover { text-decoration: underline; }
+
+    /* Upload zone */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 44px 30px;
+      text-align: center;
+      background: var(--card);
+      cursor: pointer;
+      transition: border-color .2s, background .2s;
+      position: relative;
+      margin-bottom: 28px;
+    }
+    .upload-zone:hover, .upload-zone.dragging {
+      border-color: var(--accent); background: var(--accent-bg);
+    }
+    .upload-zone input[type="file"] {
+      position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%;
+    }
+    .upload-icon { font-size: 40px; margin-bottom: 12px; }
+    .upload-zone h2 { font-family: 'DM Serif Display', serif; font-size: 20px; margin-bottom: 6px; }
+    .upload-zone p { color: var(--ink-soft); font-size: 14px; }
+    .upload-zone .formats { display: inline-flex; gap: 8px; margin-top: 14px; }
+    .upload-zone .formats span {
+      background: #f3f4f6; border-radius: 20px;
+      padding: 3px 12px; font-size: 12px; color: var(--ink-soft);
+    }
+
+    /* Status bar */
+    .status { display: none; align-items: center; gap: 10px; padding: 14px 18px;
+              border-radius: var(--radius); font-size: 14px; margin-bottom: 24px; }
+    .status.loading { background: #fefce8; color: #92400e; border: 1px solid #fde68a; display: flex; }
+    .status.success { background: var(--success-bg); color: var(--success); border: 1px solid #a7f3d0; display: flex; }
+    .status.error   { background: #fef2f2; color: #dc2626; border: 1px solid #fecaca; display: flex; }
+    .spinner {
+      width: 16px; height: 16px; border: 2px solid currentColor;
+      border-top-color: transparent; border-radius: 50%;
+      animation: spin .7s linear infinite; flex-shrink: 0;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Form */
+    #candidate-form { display: none; }
+    #candidate-form.visible { display: block; }
+
+    .form-header {
+      display: flex; align-items: center;
+      justify-content: space-between; margin-bottom: 28px;
+    }
+    .form-header h1 { font-family: 'DM Serif Display', serif; font-size: 26px; }
+    .badge { font-size: 12px; padding: 4px 14px; border-radius: 20px; font-weight: 500; }
+    .badge.parsed { background: var(--success-bg); color: var(--success); }
+
+    .section-title {
+      font-size: 11px; font-weight: 600; letter-spacing: .08em;
+      text-transform: uppercase; color: var(--ink-soft);
+      padding: 6px 0 10px; border-bottom: 1px solid var(--border);
+      margin: 28px 0 16px;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .grid-1 { display: grid; grid-template-columns: 1fr; gap: 14px; }
+    @media (max-width: 600px) { .grid-2 { grid-template-columns: 1fr; } }
+
+    .field { display: flex; flex-direction: column; gap: 5px; }
+    .field label {
+      font-size: 11px; font-weight: 600; letter-spacing: .04em;
+      color: var(--ink-soft); text-transform: uppercase;
+    }
+    .field input, .field textarea, .field select {
+      width: 100%; padding: 9px 12px;
+      border: 1px solid var(--border); border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif; font-size: 14px;
+      color: var(--ink); background: var(--card);
+      transition: border-color .15s, box-shadow .15s; outline: none;
+    }
+    .field input:focus, .field textarea:focus {
+      border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37,99,235,.1);
+    }
+    .field textarea { resize: vertical; min-height: 80px; }
+
+    .entry-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 12px; padding: 18px; margin-bottom: 12px;
+      box-shadow: var(--shadow);
+    }
+    .entry-card .card-label {
+      font-size: 10px; font-weight: 700; letter-spacing: .1em;
+      text-transform: uppercase; color: var(--accent); margin-bottom: 12px;
+    }
+    .entry-card.edu .card-label { color: #10b981; }
+
+    .skills-area {
+      display: flex; flex-wrap: wrap; gap: 8px; padding: 14px;
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); min-height: 52px;
+    }
+    .skill-tag {
+      background: var(--accent-bg); color: var(--accent);
+      border: 1px solid #bfdbfe; border-radius: 20px;
+      padding: 4px 12px; font-size: 13px;
+    }
+
+    .submit-row { margin-top: 36px; display: flex; justify-content: flex-end; gap: 12px; }
+    .btn {
+      padding: 11px 28px; border-radius: var(--radius);
+      font-family: 'DM Sans', sans-serif; font-size: 14px;
+      font-weight: 600; cursor: pointer; border: none;
+      transition: opacity .15s, transform .1s;
+    }
+    .btn:hover { opacity: .88; transform: translateY(-1px); }
+    .btn-primary { background: var(--accent); color: white; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--ink-soft); }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div class="logo">CV <span>Smart</span> Apply</div>
+    <div class="subtitle">Teaching Demo — FastAPI + HTML/JS</div>
+  </header>
+
+  <div class="page">
+
+    <!-- Pipeline explanation -->
+    <div class="how-it-works">
+      <h3>⚙️ How this demo works</h3>
+      <div class="pipeline-steps">
+        <span class="step">① Upload CV</span>
+        <span class="arrow">→</span>
+        <span class="step">② fetch() POST to FastAPI</span>
+        <span class="arrow">→</span>
+        <span class="step">③ Python extracts data</span>
+        <span class="arrow">→</span>
+        <span class="step">④ Returns JSON</span>
+        <span class="arrow">→</span>
+        <span class="step">⑤ JS fills the form</span>
+      </div>
+      <a class="docs-link" href="http://localhost:8000/docs" target="_blank">
+        📖 Open FastAPI interactive docs (Swagger UI) →
+      </a>
+    </div>
+
+    <!-- Upload Zone -->
+    <div class="upload-zone" id="drop-zone">
+      <input type="file" id="cv-file" accept=".pdf,.docx,.txt" />
+      <div class="upload-icon">📄</div>
+      <h2>Drop your CV here</h2>
+      <p>or click to browse — the form below fills automatically</p>
+      <div class="formats">
+        <span>PDF</span><span>DOCX</span><span>TXT</span>
+      </div>
+    </div>
+
+    <!-- Status bar -->
+    <div class="status" id="status-bar">
+      <div class="spinner" id="spinner"></div>
+      <span id="status-msg">Processing…</span>
+    </div>
+
+    <!-- Form (hidden until parsed) -->
+    <div id="candidate-form">
+
+      <div class="form-header">
+        <h1>Application Form</h1>
+        <span class="badge parsed">✅ Auto-filled from CV</span>
+      </div>
+
+      <div class="section-title">👤 Personal Information</div>
+      <div class="grid-2">
+        <div class="field"><label>Full Name</label>         <input id="f-name"     type="text"  /></div>
+        <div class="field"><label>Email</label>             <input id="f-email"    type="email" /></div>
+        <div class="field"><label>Phone</label>             <input id="f-phone"    type="tel"   /></div>
+        <div class="field"><label>Location</label>          <input id="f-location" type="text"  /></div>
+        <div class="field"><label>LinkedIn</label>          <input id="f-linkedin" type="url"   /></div>
+        <div class="field"><label>GitHub</label>            <input id="f-github"   type="url"   /></div>
+        <div class="field"><label>Seniority Level</label>
+          <select id="f-seniority">
+            <option value="">— select —</option>
+            <option>Junior</option><option>Mid</option>
+            <option>Senior</option><option>Lead</option><option>Executive</option>
+          </select>
+        </div>
+        <div class="field"><label>Years of Experience</label><input id="f-years" type="number" min="0" /></div>
+      </div>
+
+      <div class="section-title">🛠 Skills</div>
+      <div class="skills-area" id="skills-area">
+        <span style="color:#9ca3af;font-size:13px">Skills appear here after upload…</span>
+      </div>
+
+      <div class="section-title" id="exp-title">💼 Work Experience</div>
+      <div id="experience-container"></div>
+
+      <div class="section-title" id="edu-title">🎓 Education</div>
+      <div id="education-container"></div>
+
+      <div class="section-title">🌐 Languages</div>
+      <div class="grid-1">
+        <div class="field">
+          <input id="f-languages" type="text" placeholder="e.g. English (Fluent), French (Native)" />
+        </div>
+      </div>
+
+      <div class="submit-row">
+        <button class="btn btn-ghost" onclick="resetForm()">↩ Upload another CV</button>
+        <button class="btn btn-primary" onclick="submitForm()">🚀 Submit Application</button>
+      </div>
+
+    </div>
+  </div>
+
+
+  <script>
+    // ── Config ────────────────────────────────────────────────────────────────
+    // FastAPI runs on port 8000 
+    const API_URL = 'http://localhost:8000/extract';
+
+    // ── DOM ───────────────────────────────────────────────────────────────────
+    const fileInput = document.getElementById('cv-file');
+    const dropZone  = document.getElementById('drop-zone');
+    const statusBar = document.getElementById('status-bar');
+    const statusMsg = document.getElementById('status-msg');
+    const spinner   = document.getElementById('spinner');
+    const form      = document.getElementById('candidate-form');
+
+    // ── File input triggers  dectiw the dropped file───────────────────────────────────────────────────
+    fileInput.addEventListener('change', () => {
+      if (fileInput.files[0]) uploadCV(fileInput.files[0]); //connector function
+    });
+    dropZone.addEventListener('dragover',  e => { e.preventDefault(); dropZone.classList.add('dragging'); });
+    dropZone.addEventListener('dragleave', () => dropZone.classList.remove('dragging'));
+    dropZone.addEventListener('drop', e => {
+      e.preventDefault();
+      dropZone.classList.remove('dragging');
+      if (e.dataTransfer.files[0]) uploadCV(e.dataTransfer.files[0]);
+    });
+
+    // ── Step 1: Send file to FastAPI backend ──────────────────────────────────
+    async function uploadCV(file) {      //connectorrr function 
+      setStatus('loading', `⏳ Sending "${file.name}" to FastAPI backend…`);
+
+      const formData = new FormData();  //creates a special object bch sendi file in http requests
+      formData.append('file', file);  // must match the parameter name in app.py  , add the uploaded file
+
+      try {
+        const response = await fetch(API_URL, {
+          method: 'POST',
+          body:   formData,            //yabeeth l file l fastapi
+        });
+
+        if (!response.ok) {
+          const err = await response.json();
+          // FastAPI returns {"detail": "..."} for HTTP errors
+          throw new Error(err.detail || `Server error ${response.status}`);
+        }
+//Responseeee
+        const cvData = await response.json();  // ← the extracted JSON from Python , the frontend recieves l extracted data 
+
+        // Open browser DevTools (F12 → Console) to inspect the full JSON
+        console.log('📦 JSON received from FastAPI:', cvData);
+
+        setStatus('success', `✅ Extracted successfully — form auto-filled!`);
+
+        fillForm(cvData);  // ← Step 2   auto filling mtaa l form
+
+      } catch (err) {
+        setStatus('error', `❌ ${err.message}. Make sure FastAPI is running (uvicorn app:app --reload)`);
+        console.error(err);
+      }
+    }
+
+    // ── Step 2: Map JSON keys → HTML input ids ────────────────────────────────
+    //
+    //  Each line here is the same concept:
+    //    document.getElementById('html-element-id').value = cvData.json_key
+    //  document.getElementById('f-name')  finds the HTML field
+    //.value: taabi data in data field
+    // cv.name tjii ml backend json 
+    //|| '' if value missing nhotou emty string
+    function fillForm(cv) {
+
+      // Simple fields — direct mapping
+      document.getElementById('f-name').value     = cv.name                 || '';
+      document.getElementById('f-email').value    = cv.contact?.email       || '';
+      document.getElementById('f-phone').value    = cv.contact?.phone       || '';
+      document.getElementById('f-location').value = cv.contact?.location    || '';
+      document.getElementById('f-linkedin').value = cv.contact?.linkedin    || '';
+      document.getElementById('f-github').value   = cv.contact?.github      || '';
+      document.getElementById('f-years').value    = cv.years_of_experience  || '';
+
+      // Select element  set .value to match one of the <option> values //dropdown
+      if (cv.seniority_level) {
+        document.getElementById('f-seniority').value = cv.seniority_level;
+      }
+
+      // Skills — render as tags
+      const skillsArea = document.getElementById('skills-area');
+      skillsArea.innerHTML = '';
+      const skills = cv.skills || [];   //cv.skills array , filled dynamically
+      if (skills.length) {
+        skills.forEach(s => {
+          const tag = document.createElement('span');
+          tag.className   = 'skill-tag';
+          tag.textContent = s;
+          skillsArea.appendChild(tag);
+        });
+      } else {
+        skillsArea.innerHTML = '<span style="color:#9ca3af;font-size:13px">No skills detected</span>';
+      }
+
+      // Experience — one card per entry
+      // cv.experience is an array → we loop and create HTML for each item
+      const expContainer = document.getElementById('experience-container');
+      expContainer.innerHTML = '';
+      //backend returns an array of jobs
+      //for each job, the frontend creates a card
+
+      const experience = cv.experience || [];
+      document.getElementById('exp-title').textContent =
+        `💼 Work Experience (${experience.length} entr${experience.length === 1 ? 'y' : 'ies'})`;
+
+      if (!experience.length) {
+        expContainer.innerHTML = noEntries('No experience entries detected');
+      } else {
+        experience.forEach((job, i) => {
+          expContainer.appendChild(makeExpCard(job, i));
+        });
+      }
+
+      // Education — one card per entry
+      const eduContainer = document.getElementById('education-container');
+      eduContainer.innerHTML = '';
+      const education = cv.education || [];
+      document.getElementById('edu-title').textContent =
+        `🎓 Education (${education.length} entr${education.length === 1 ? 'y' : 'ies'})`;
+
+      if (!education.length) {
+        eduContainer.innerHTML = noEntries('No education entries detected');
+      } else {
+        education.forEach((edu, i) => {
+          eduContainer.appendChild(makeEduCard(edu, i));
+        });
+      }
+
+      // Languages
+      const langs = (cv.spoken_languages || [])
+      //frontend converts it into one text string
+        .map(l => `${l.language}${l.level ? ' (' + l.level + ')' : ''}`)
+        .join(', ');
+      document.getElementById('f-languages').value = langs;
+
+      // Show the form with a smooth scroll
+      form.classList.add('visible');
+      form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // ── Card builders ─────────────────────────────────────────────────────────
+   // So instead of one fixed experience field, it creates as many cards as needed
+    function makeExpCard(job, i) {
+      const card = document.createElement('div');
+      card.className = 'entry-card';
+      card.innerHTML = `
+        <div class="card-label">Experience #${i + 1}</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Job Title</label>
+            <input name="exp_title_${i}"   value="${esc(job.title)}" />
+          </div>
+          <div class="field">
+            <label>Company</label>
+            <input name="exp_company_${i}" value="${esc(job.company)}" />
+          </div>
+          <div class="field">
+            <label>Start Date</label>
+            <input name="exp_start_${i}"   value="${esc(job.start_date)}" />
+          </div>
+          <div class="field">
+            <label>End Date</label>
+            <input name="exp_end_${i}"     value="${esc(job.end_date)}" />
+          </div>
+        </div>
+        <div class="field" style="margin-top:10px">
+          <label>Description</label>
+          <textarea name="exp_desc_${i}">${esc(job.description)}</textarea>
+        </div>`;
+      return card;
+    }
+
+    function makeEduCard(edu, i) {
+      const card = document.createElement('div');
+      card.className = 'entry-card edu';
+      card.innerHTML = `
+        <div class="card-label">Education #${i + 1}</div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Degree</label>
+            <input name="edu_degree_${i}"  value="${esc(edu.degree)}" />
+          </div>
+          <div class="field">
+            <label>Field of Study</label>
+            <input name="edu_field_${i}"   value="${esc(edu.field)}" />
+          </div>
+          <div class="field">
+            <label>Institution</label>
+            <input name="edu_school_${i}"  value="${esc(edu.institution)}" />
+          </div>
+          <div class="field">
+            <label>Graduation Year</label>
+            <input name="edu_year_${i}"    value="${esc(edu.end_date)}" />
+          </div>
+        </div>`;
+      return card;
+    }
+
+    // ── Utils ─────────────────────────────────────────────────────────────────
+    function esc(val) {
+      if (!val) return '';
+      return String(val)
+        .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+        .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function noEntries(msg) {
+      return `<p style="color:#9ca3af;font-size:13px;padding:8px 0">${msg}</p>`;
+    }
+
+    function setStatus(type, msg) {
+      statusBar.className   = `status ${type}`;
+      statusMsg.textContent = msg;
+      spinner.style.display = type === 'loading' ? 'block' : 'none';
+    }
+
+    function resetForm() {
+      form.classList.remove('visible');
+      statusBar.className = 'status';
+      fileInput.value     = '';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function submitForm() {
+      alert('✅ Application submitted!\n\nIn a real app, this would POST all form fields to a /submit endpoint and save to a database.');
+    }
+  </script>
+
+</body>
+</html>
